@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Horizon Trust Schools | District Dashboard</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b0a22;
+      --card: #14123a;
+      --border: #2b2860;
+      --muted: #8b88b8;
+      --pink: #ff3d6e;
+      --cyan: #00e5ff;
+      --green: #00e676;
+      --orange: #ffab00;
+      --purple: #5b4bff;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 0%, #17144a 0%, var(--bg) 55%) fixed;
+      color: #fff;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      padding: 24px 0 12px;
+    }
+
+    .label-sm {
+      font-size: .62rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Header */
+    .brand-title { font-weight: 800; letter-spacing: 1px; font-size: 1.7rem; margin: 0; }
+    .brand-sub { font-size: .6rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+    .brand-sub::before {
+      content: ""; display: block; width: 100%; height: 2px; margin-bottom: 6px;
+      background: linear-gradient(90deg, var(--pink), var(--purple), transparent);
+    }
+    .top-stat { text-align: center; }
+    .top-stat .num { font-size: 1.9rem; font-weight: 700; line-height: 1; }
+    .top-stat .num small { font-size: .7rem; font-weight: 600; margin-left: 6px; }
+    .up { color: var(--green); }
+    .up-cyan { color: var(--cyan); }
+
+    /* Cards */
+    .panel {
+      background: linear-gradient(160deg, #17154a, var(--card));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      height: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    }
+    .panel h5 { font-size: .8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 0; }
+
+    /* Legend dots */
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+    .legend-item { font-size: .72rem; color: #d8d6f5; }
+
+    .chart-box { position: relative; height: 210px; }
+    .donut-box { position: relative; height: 190px; max-width: 190px; margin: 0 auto; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .donut-center strong { font-size: 1.5rem; }
+    .donut-center span { font-size: .55rem; letter-spacing: 1.5px; color: var(--muted); }
+
+    /* Proficiency bars */
+    .subject { display: flex; align-items: center; margin-bottom: 14px; font-size: .78rem; }
+    .subject .name { width: 100px; font-weight: 500; }
+    .subject .bar { flex: 1; height: 10px; background: #0a0928; border-radius: 10px; overflow: hidden; margin: 0 12px; }
+    .subject .bar span { display: block; height: 100%; border-radius: 10px; }
+    .subject .val { width: 44px; text-align: right; font-weight: 700; }
+    .tag {
+      font-size: .55rem; font-weight: 700; letter-spacing: .5px; border-radius: 4px;
+      padding: 2px 6px; margin-left: 8px; width: 56px; text-align: center;
+    }
+    .tag.exceeds { color: var(--cyan); background: rgba(0, 229, 255, .12); border: 1px solid rgba(0, 229, 255, .4); }
+    .tag.meets { color: var(--pink); background: rgba(255, 61, 110, .12); border: 1px solid rgba(255, 61, 110, .4); }
+    .tag.green { color: var(--green); background: rgba(0, 230, 118, .12); border: 1px solid rgba(0, 230, 118, .4); }
+    .tag.orange { color: var(--orange); background: rgba(255, 171, 0, .12); border: 1px solid rgba(255, 171, 0, .4); }
+
+    /* Demographics */
+    .mix-bar { display: flex; height: 12px; border-radius: 10px; overflow: hidden; }
+    .budget-box {
+      background: rgba(30, 27, 90, .6); border: 1px solid var(--border);
+      border-radius: 10px; text-align: center; padding: 10px 4px;
+    }
+    .budget-box .pct { font-size: 1.15rem; font-weight: 800; }
+    .budget-box .lbl { font-size: .52rem; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+
+    /* KPIs */
+    .kpi { border-left: 3px solid; padding-left: 14px; margin-bottom: 18px; }
+    .kpi.green { border-color: var(--green); }
+    .kpi.pink { border-color: var(--pink); }
+    .kpi .big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .kpi .badge-box { font-size: .6rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; letter-spacing: .5px; }
+    .kpi .badge-box.green { background: rgba(0, 230, 118, .15); color: var(--green); }
+    .kpi .badge-box.pink { background: rgba(255, 61, 110, .15); color: var(--pink); }
+
+    .footer-bar { font-size: .55rem; letter-spacing: 1.2px; color: var(--muted); text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+<div class="container-xl">
+
+  <!-- Header -->
+  <header class="row align-items-center g-3 mb-4">
+    <div class="col-lg-5">
+      <h1 class="brand-title">HORIZON TRUST SCHOOLS</h1>
+      <div class="brand-sub">District Outcomes &amp; Performance Briefing • FY2026</div>
+    </div>
+    <div class="col-lg-7">
+      <div class="row text-center g-3">
+        <div class="col-4 top-stat">
+          <div class="num">24,852 <small class="up">+3.4%</small></div>
+          <div class="label-sm mt-1">Total Enrollment</div>
+        </div>
+        <div class="col-4 top-stat">
+          <div class="num">94.6% <small class="up">+1.8%</small></div>
+          <div class="label-sm mt-1">Graduation Rate</div>
+        </div>
+        <div class="col-4 top-stat">
+          <div class="num">8,420 <small class="up-cyan">+12.0%</small></div>
+          <div class="label-sm mt-1">STEM Enrollment</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Row 1 -->
+  <div class="row g-3 mb-3">
+    <div class="col-lg-8">
+      <div class="panel">
+        <div class="d-flex justify-content-between flex-wrap">
+          <div>
+            <h5>Graduation Rate Trends (2022 - 2026)</h5>
+            <div class="label-sm mt-1">District performance vs. state average</div>
+          </div>
+          <div class="d-flex gap-3 align-items-start">
+            <span class="legend-item"><span class="dot" style="background:var(--pink)"></span>Horizon District</span>
+            <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>State Average</span>
+          </div>
+        </div>
+        <div class="chart-box mt-3"><canvas id="gradChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel">
+        <h5>Program Participation</h5>
+        <div class="label-sm mt-1 mb-3">Distribution of specialty program enrollment</div>
+        <div class="row align-items-center">
+          <div class="col-6">
+            <div class="donut-box">
+              <canvas id="programChart"></canvas>
+              <div class="donut-center"><strong>18,312</strong><span>STUDENTS</span></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="legend-item d-flex justify-content-between mb-2"><span><span class="dot" style="background:var(--pink)"></span>STEM Academy</span><b style="color:var(--pink)">40%</b></div>
+            <div class="legend-item d-flex justify-content-between mb-2"><span><span class="dot" style="background:var(--green)"></span>Creative Arts</span><b style="color:var(--green)">25%</b></div>
+            <div class="legend-item d-flex justify-content-between mb-2"><span><span class="dot" style="background:var(--cyan)"></span>Career &amp; Tech</span><b style="color:var(--cyan)">20%</b></div>
+            <div class="legend-item d-flex justify-content-between"><span><span class="dot" style="background:var(--orange)"></span>Humanities</span><b style="color:var(--orange)">15%</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="row g-3 mb-3">
+
+    <!-- Academic Proficiency -->
+    <div class="col-lg-4">
+      <div class="panel">
+        <h5>Academic Proficiency by Subject</h5>
+        <div class="label-sm mt-1 mb-4">Passing standard and score classification</div>
+
+        <div class="subject"><span class="name">English Lang.</span><div class="bar"><span style="width:88.4%;background:var(--cyan)"></span></div><span class="val">88.4%</span><span class="tag exceeds">EXCEEDS</span></div>
+        <div class="subject"><span class="name">Mathematics</span><div class="bar"><span style="width:78.2%;background:var(--pink)"></span></div><span class="val">78.2%</span><span class="tag meets">MEETS</span></div>
+        <div class="subject"><span class="name">Gen. Science</span><div class="bar"><span style="width:82%;background:var(--pink)"></span></div><span class="val">82.0%</span><span class="tag meets">MEETS</span></div>
+        <div class="subject"><span class="name">Social Studies</span><div class="bar"><span style="width:85.1%;background:var(--pink)"></span></div><span class="val">85.1%</span><span class="tag meets">MEETS</span></div>
+        <div class="subject"><span class="name">Computer Tech</span><div class="bar"><span style="width:91.5%;background:var(--green)"></span></div><span class="val">91.5%</span><span class="tag green">EXCEEDS</span></div>
+        <div class="subject mb-0"><span class="name">Arts &amp; Music</span><div class="bar"><span style="width:95%;background:var(--orange)"></span></div><span class="val">95.0%</span><span class="tag orange">EXCEEDS</span></div>
+      </div>
+    </div>
+
+    <!-- Student Demographics -->
+    <div class="col-lg-4">
+      <div class="panel">
+        <h5>Student Demographics</h5>
+        <div class="label-sm mt-1 mb-3">District enrollment profile</div>
+
+        <div class="label-sm mb-2">District mix (overall)</div>
+        <div class="mix-bar mb-2">
+          <div style="width:60%;background:var(--cyan)"></div>
+          <div style="width:16%;background:var(--orange)"></div>
+          <div style="width:14%;background:var(--pink)"></div>
+          <div style="width:10%;background:var(--green)"></div>
+        </div>
+        <div class="d-flex justify-content-between flex-wrap mb-4">
+          <span class="legend-item"><span class="dot" style="background:var(--cyan)"></span>GenEd 60%</span>
+          <span class="legend-item"><span class="dot" style="background:var(--orange)"></span>ELL 16%</span>
+          <span class="legend-item"><span class="dot" style="background:var(--pink)"></span>SPED 14%</span>
+          <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Gifted 10%</span>
+        </div>
+
+        <div class="label-sm mb-2">Annual budget allocation (FY2026)</div>
+        <div class="row g-2 mb-3">
+          <div class="col-4"><div class="budget-box"><div class="pct" style="color:var(--cyan)">62.4%</div><div class="lbl">Instruction</div></div></div>
+          <div class="col-4"><div class="budget-box"><div class="pct" style="color:var(--pink)">21.8%</div><div class="lbl">Student Svcs</div></div></div>
+          <div class="col-4"><div class="budget-box"><div class="pct" style="color:var(--orange)">15.8%</div><div class="lbl">Admin &amp; Ops</div></div></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center" style="font-size:.7rem">
+          <span class="fw-semibold">TOTAL ANNUAL OPERATING BUDGET</span>
+          <span class="fw-bold" style="color:var(--cyan)">$184.2 MILLION</span>
+        </div>
+        <div class="label-sm mt-1" style="font-size:.52rem">Audited financial records • Oct 12, 2026</div>
+      </div>
+    </div>
+
+    <!-- District KPIs -->
+    <div class="col-lg-4">
+      <div class="panel">
+        <h5>District KPIs</h5>
+        <div class="label-sm mt-1 mb-4">Community feedback &amp; staffing</div>
+
+        <div class="kpi green">
+          <div class="label-sm">Parent Satisfaction (NPS)</div>
+          <div class="d-flex justify-content-between align-items-center my-1">
+            <span class="big">+74.5</span>
+            <span class="badge-box green">EXCELLENT RATIO</span>
+          </div>
+          <div class="label-sm" style="font-size:.52rem">92% favorable district rating (FY2026)</div>
+        </div>
+
+        <div class="kpi pink">
+          <div class="label-sm">Teacher Retention Rate</div>
+          <div class="d-flex justify-content-between align-items-center my-1">
+            <span class="big">88.5%</span>
+            <span class="badge-box pink">STABLE RETENTION</span>
+          </div>
+          <div class="label-sm" style="font-size:.52rem">+1.2% vs. national metropolitan avg</div>
+        </div>
+
+        <hr style="border-color:var(--border)">
+        <div class="label-sm" style="font-size:.52rem">Source: State Education Performance System</div>
+        <div class="fw-bold" style="font-size:.68rem">EVALUATION PERIOD: FULL FISCAL YEAR 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer-bar d-flex justify-content-between flex-wrap gap-2 px-2 pt-2">
+    <span>Secure Administrator Dashboard Access</span>
+    <span>Horizon Trust Public Schools General Reporting • FY2026</span>
+    <span>Confidential — Internal Only</span>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  Chart.defaults.color = '#c9c7ee';
+  Chart.defaults.font.family = 'Inter, "Segoe UI", Arial, sans-serif';
+
+  // Graduation trend (area + line)
+  const years = ['2022', '2023', '2024', '2025', '2026'];
+  const district = [89.5, 91.0, 92.2, 93.8, 94.6];
+  const state = [84.5, 84.8, 85.4, 86.0, 86.6];
+
+  new Chart(document.getElementById('gradChart'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: 'Horizon District',
+          data: district,
+          borderColor: '#ff3d6e',
+          backgroundColor: '#ff3d6e',
+          fill: 'origin',
+          tension: 0,
+          pointRadius: 5,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#ff3d6e',
+          pointBorderWidth: 2
+        },
+        {
+          label: 'State Average',
+          data: state,
+          borderColor: '#5b4bff',
+          backgroundColor: '#5b4bff',
+          fill: false,
+          tension: 0,
+          pointRadius: 4,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#5b4bff',
+          pointBorderWidth: 2
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y}%` } }
+      },
+      scales: {
+        y: {
+          min: 80, max: 100,
+          ticks: { callback: v => v + '%', stepSize: 5, color: '#8b88b8', font: { size: 10 } },
+          grid: { color: 'rgba(255,255,255,.07)' }
+        },
+        x: {
+          ticks: { color: '#fff', font: { weight: '700', size: 10 } },
+          grid: { display: false }
+        }
+      }
+    },
+    plugins: [{
+      // Value labels above the district points
+      id: 'valueLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.fillStyle = '#fff';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        meta.data.forEach((pt, i) => ctx.fillText(district[i] + '%', pt.x, pt.y - 12));
+        ctx.restore();
+      }
+    }]
+  });
+
+  // Program participation (donut)
+  new Chart(document.getElementById('programChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['STEM Academy', 'Creative Arts', 'Career & Tech', 'Humanities'],
+      datasets: [{
+        data: [40, 25, 20, 15],
+        backgroundColor: ['#ff3d6e', '#00e676', '#00e5ff', '#ffab00'],
+        borderColor: '#14123a',
+        borderWidth: 3,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed}%` } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
